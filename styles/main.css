@@ -19,3 +19,11 @@
     color: var(--color-ink);
   }
 }
+
+@media (pointer: fine) {
+  body,
+  a,
+  button {
+    cursor: none;
+  }
+}
