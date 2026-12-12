@@ -13,6 +13,7 @@ export function CustomCursor() {
     let mouseY = window.innerHeight / 2;
     let currentX = mouseX;
     let currentY = mouseY;
+    let targetLockY: number | null = null;
     let rafId: number;
 
     const onMouseMove = (e: MouseEvent) => {
@@ -23,18 +24,26 @@ export function CustomCursor() {
 
     const onMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const linkEl = target.closest("a, button, [role='button'], [data-cursor='link']");
-      const textEl = target.closest("h1, p, span, [data-cursor='text']") as HTMLElement | null;
+      const linkEl = target.closest(
+        "a, button, [role='button'], [data-cursor='link']"
+      ) as HTMLElement | null;
+      const textEl = target.closest(
+        "h1, p, [data-cursor='text']"
+      ) as HTMLElement | null;
 
       if (linkEl) {
+        const rect = linkEl.getBoundingClientRect();
+        targetLockY = rect.bottom + 3;
         setMode("link");
       } else if (textEl) {
+        targetLockY = null;
         const styles = window.getComputedStyle(textEl);
         const parsedLineHeight = parseFloat(styles.lineHeight);
         const fallbackHeight = parseFloat(styles.fontSize) * 1.45;
         setTextHeight(Math.round(parsedLineHeight || fallbackHeight || 22));
         setMode("text");
       } else {
+        targetLockY = null;
         setMode("default");
       }
     };
@@ -42,8 +51,9 @@ export function CustomCursor() {
     const onMouseLeave = () => setVisible(false);
 
     const animate = () => {
+      const goalY = targetLockY !== null ? targetLockY : mouseY;
       currentX += (mouseX - currentX) * 0.24;
-      currentY += (mouseY - currentY) * 0.24;
+      currentY += (goalY - currentY) * 0.24;
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
@@ -67,36 +77,34 @@ export function CustomCursor() {
   const dynamicStyle =
     mode === "text"
       ? {
-          width: "1.5px",
+          width: "3px",
           height: `${textHeight}px`,
-          marginLeft: "-0.75px",
+          marginLeft: "-1.5px",
           marginTop: `-${Math.round(textHeight / 2)}px`,
+          backgroundColor: "rgba(110, 74, 52, 0.36)",
         }
       : mode === "link"
         ? {
-            width: "28px",
-            height: "28px",
-            marginLeft: "-14px",
-            marginTop: "-14px",
+            width: "5px",
+            height: "5px",
+            marginLeft: "-2.5px",
+            marginTop: "-2.5px",
+            backgroundColor: "rgba(62, 39, 35, 0.9)",
           }
         : {
-            width: "14px",
-            height: "14px",
-            marginLeft: "-7px",
-            marginTop: "-7px",
+            width: "13px",
+            height: "13px",
+            marginLeft: "-6.5px",
+            marginTop: "-6.5px",
+            backgroundColor: "rgba(78, 52, 46, 0.72)",
           };
-
-  const stateClass =
-    mode === "link"
-      ? "border-[1.25px] border-neutral-900/80 bg-neutral-900/[0.04]"
-      : "border-0 bg-neutral-900/85";
 
   return (
     <div
       ref={cursorRef}
       aria-hidden="true"
       style={dynamicStyle}
-      className={`pointer-events-none fixed top-0 left-0 z-50 rounded-full transition-[width,height,margin,background-color,border-color,opacity] duration-150 ease-out hidden md:block ${stateClass} ${
+      className={`pointer-events-none fixed top-0 left-0 z-50 rounded-full transition-[width,height,margin,background-color,opacity] duration-150 ease-out hidden md:block ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     />

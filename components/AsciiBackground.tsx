@@ -36,7 +36,7 @@ export function AsciiBackground() {
     const render = () => {
       time += 0.015;
       ctx.clearRect(0, 0, width, height);
-      ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.font = "11px 'JetBrains Mono', ui-monospace, monospace";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
@@ -53,15 +53,15 @@ export function AsciiBackground() {
           const dist = Math.hypot(dx, dy);
 
           const wave = Math.sin(col * 0.18 + row * 0.18 + time);
-          const influence = Math.max(0, 1 - dist / 160);
+          const influence = Math.max(0, 1 - dist / 165);
 
           const index = Math.min(
             CHARS.length - 1,
             Math.floor(((wave + 1) / 2) * 2 + influence * 4)
           );
 
-          const alpha = 0.09 + influence * 0.28;
-          ctx.fillStyle = `rgba(23, 23, 23, ${alpha.toFixed(3)})`;
+          const alpha = 0.08 + influence * 0.28;
+          ctx.fillStyle = `rgba(92, 64, 51, ${alpha.toFixed(3)})`;
           ctx.fillText(CHARS[index], x, y);
         }
       }
