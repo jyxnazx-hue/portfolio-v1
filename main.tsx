@@ -7,7 +7,7 @@ import { LeafMark } from "./components/LeafMark";
 
 const FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
-interface Ripple {
+interface InkDrop {
   id: number;
   x: number;
   y: number;
@@ -24,17 +24,14 @@ function AsciiLoader() {
   }, []);
 
   return (
-    <span
-      aria-hidden="true"
-      className="inline-block w-3 text-[#6E4A34]/80"
-    >
+    <span aria-hidden="true" className="inline-block w-3 text-[#6E4A34]/80">
       {FRAMES[frame]}
     </span>
   );
 }
 
 function App() {
-  const [ripples, setRipples] = useState<Ripple[]>([]);
+  const [inkDrops, setInkDrops] = useState<InkDrop[]>([]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement;
@@ -43,11 +40,11 @@ function App() {
     }
 
     const id = Date.now() + Math.random();
-    setRipples((prev) => [...prev, { id, x: e.clientX, y: e.clientY }]);
+    setInkDrops((prev) => [...prev, { id, x: e.clientX, y: e.clientY }]);
 
     window.setTimeout(() => {
-      setRipples((prev) => prev.filter((r) => r.id !== id));
-    }, 950);
+      setInkDrops((prev) => prev.filter((drop) => drop.id !== id));
+    }, 1450);
   };
 
   return (
@@ -55,26 +52,21 @@ function App() {
       <CustomCursor />
       <AsciiBackground />
 
-      {/* Dual sepia ripple layer */}
+      {/* Poetic sepia ink-drop layer on empty clicks */}
       <div
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
       >
-        {ripples.map((r) => (
-          <React.Fragment key={r.id}>
-            <span
-              style={{ left: r.x, top: r.y }}
-              className="animate-sepia-ripple absolute h-16 w-16 rounded-full border border-[#6E4A34]/35"
-            />
-            <span
-              style={{
-                left: r.x,
-                top: r.y,
-                animationDelay: "110ms",
-              }}
-              className="animate-sepia-ripple absolute h-28 w-28 rounded-full border border-[#6E4A34]/20"
-            />
-          </React.Fragment>
+        {inkDrops.map((drop) => (
+          <span
+            key={drop.id}
+            style={{ left: drop.x, top: drop.y }}
+            className="animate-ink-drop absolute flex items-center justify-center"
+          >
+            <span className="h-5 w-5 rounded-full border border-[#6E4A34]/25 flex items-center justify-center">
+              <span className="h-1 w-1 rounded-full bg-[#4E342E]/75" />
+            </span>
+          </span>
         ))}
       </div>
 
@@ -82,7 +74,7 @@ function App() {
         onClick={handleCanvasClick}
         className="relative z-10 min-h-screen bg-[#FAF9F7]/65 text-[#1C1917] flex flex-col items-center justify-between px-6 py-10 md:py-12 font-sans font-medium antialiased select-text"
       >
-        {/* Top signature mark */}
+        {/* Top poetic signature mark */}
         <header className="flex items-center justify-center">
           <LeafMark />
         </header>
@@ -94,9 +86,8 @@ function App() {
               Jyothsna
             </h1>
             <p className="text-[15.5px] font-medium leading-relaxed text-[#57534E]">
-              I design for Human-AI interaction systems, spatial canvases, and
-              non-destructive workflows—building tactile software products from
-              first principles.
+              Designing and building the next layer of Human-AI interaction—with
+              friction, agency, and craft at the center.
             </p>
           </div>
 
@@ -112,6 +103,7 @@ function App() {
         <footer className="flex items-center justify-center gap-3 font-mono text-[12px] font-medium tracking-wide text-[#A8A29E]">
           <span
             data-cursor="link"
+            data-glyph="↗"
             className="px-1.5 py-1 hover:text-[#4E342E] transition-colors duration-200"
           >
             GITHUB
@@ -119,6 +111,7 @@ function App() {
           <span className="text-[#D6D3D1]">·</span>
           <span
             data-cursor="link"
+            data-glyph="↗"
             className="px-1.5 py-1 hover:text-[#4E342E] transition-colors duration-200"
           >
             X
@@ -126,6 +119,7 @@ function App() {
           <span className="text-[#D6D3D1]">·</span>
           <span
             data-cursor="link"
+            data-glyph="@"
             className="px-1.5 py-1 hover:text-[#4E342E] transition-colors duration-200"
           >
             EMAIL

@@ -4,7 +4,8 @@ export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
   const [mode, setMode] = useState<"default" | "text" | "link">("default");
-  const [textHeight, setTextHeight] = useState<number>(22);
+  const [linkGlyph, setLinkGlyph] = useState<"↗" | "@">("↗");
+  const [textHeight, setTextHeight] = useState<number>(24);
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -13,7 +14,6 @@ export function CustomCursor() {
     let mouseY = window.innerHeight / 2;
     let currentX = mouseX;
     let currentY = mouseY;
-    let targetLockY: number | null = null;
     let rafId: number;
 
     const onMouseMove = (e: MouseEvent) => {
@@ -32,18 +32,17 @@ export function CustomCursor() {
       ) as HTMLElement | null;
 
       if (linkEl) {
-        const rect = linkEl.getBoundingClientRect();
-        targetLockY = rect.bottom + 3;
+        const glyph = linkEl.dataset.glyph === "@" ? "@" : "↗";
+        setLinkGlyph(glyph);
         setMode("link");
       } else if (textEl) {
-        targetLockY = null;
         const styles = window.getComputedStyle(textEl);
         const parsedLineHeight = parseFloat(styles.lineHeight);
         const fallbackHeight = parseFloat(styles.fontSize) * 1.45;
-        setTextHeight(Math.round(parsedLineHeight || fallbackHeight || 22));
+        const baseHeight = parsedLineHeight || fallbackHeight || 22;
+        setTextHeight(Math.round(baseHeight + 1.5));
         setMode("text");
       } else {
-        targetLockY = null;
         setMode("default");
       }
     };
@@ -51,9 +50,8 @@ export function CustomCursor() {
     const onMouseLeave = () => setVisible(false);
 
     const animate = () => {
-      const goalY = targetLockY !== null ? targetLockY : mouseY;
       currentX += (mouseX - currentX) * 0.24;
-      currentY += (goalY - currentY) * 0.24;
+      currentY += (mouseY - currentY) * 0.24;
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
@@ -74,39 +72,38 @@ export function CustomCursor() {
     };
   }, [visible]);
 
-  const dynamicStyle =
-    mode === "text"
-      ? {
-          width: "3px",
-          height: `${textHeight}px`,
-          marginLeft: "-1.5px",
-          marginTop: `-${Math.round(textHeight / 2)}px`,
-          backgroundColor: "rgba(110, 74, 52, 0.36)",
-        }
-      : mode === "link"
-        ? {
-            width: "5px",
-            height: "5px",
-            marginLeft: "-2.5px",
-            marginTop: "-2.5px",
-            backgroundColor: "rgba(62, 39, 35, 0.9)",
-          }
-        : {
-            width: "13px",
-            height: "13px",
-            marginLeft: "-6.5px",
-            marginTop: "-6.5px",
-            backgroundColor: "rgba(78, 52, 46, 0.72)",
-          };
-
   return (
     <div
       ref={cursorRef}
       aria-hidden="true"
-      style={dynamicStyle}
-      className={`pointer-events-none fixed top-0 left-0 z-50 rounded-full transition-[width,height,margin,background-color,opacity] duration-150 ease-out hidden md:block ${
+      style={{
+        marginLeft: mode === "text" ? "-0.75px" : "-6px",
+        marginTop:
+          mode === "text" ? `-${Math.round(textHeight / 2)}px` : "-6px",
+      }}
+      className={`pointer-events-none fixed top-0 left-0 z-50 transition-[margin,opacity] duration-150 ease-out hidden md:flex items-center ${
         visible ? "opacity-100" : "opacity-0"
       }`}
-    />
+    >
+      {mode === "text" && (
+        <span
+          style={{ height: `${textHeight}px` }}
+          className="block w-[1.5px] rounded-full bg-[#6E4A34]/75 transition-[height] duration-150 ease-out"
+        />
+      )}
+
+      {mode === "link" && (
+        <span className="inline-flex items-center gap-1.5">
+          <span className="block h-2 w-2 rounded-full bg-[#4E342E]" />
+          <span className="font-mono text-[10px] font-medium leading-none text-[#5C4033]">
+            {linkGlyph}
+          </span>
+        </span>
+      )}
+
+      {mode === "default" && (
+        <span className="block h-3 w-3 rounded-full bg-[#4E342E]/75" />
+      )}
+    </div>
   );
 }
