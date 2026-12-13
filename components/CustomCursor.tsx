@@ -3,9 +3,7 @@ import { useEffect, useRef, useState } from "react";
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const [mode, setMode] = useState<"default" | "text" | "link">("default");
-  const [linkGlyph, setLinkGlyph] = useState<"↗" | "@">("↗");
-  const [textHeight, setTextHeight] = useState<number>(24);
+  const [onText, setOnText] = useState(false);
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -24,27 +22,8 @@ export function CustomCursor() {
 
     const onMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const linkEl = target.closest(
-        "a, button, [role='button'], [data-cursor='link']"
-      ) as HTMLElement | null;
-      const textEl = target.closest(
-        "h1, p, [data-cursor='text']"
-      ) as HTMLElement | null;
-
-      if (linkEl) {
-        const glyph = linkEl.dataset.glyph === "@" ? "@" : "↗";
-        setLinkGlyph(glyph);
-        setMode("link");
-      } else if (textEl) {
-        const styles = window.getComputedStyle(textEl);
-        const parsedLineHeight = parseFloat(styles.lineHeight);
-        const fallbackHeight = parseFloat(styles.fontSize) * 1.45;
-        const baseHeight = parsedLineHeight || fallbackHeight || 22;
-        setTextHeight(Math.round(baseHeight + 1.5));
-        setMode("text");
-      } else {
-        setMode("default");
-      }
+      const textEl = target.closest("h1, p, [data-cursor='text']");
+      setOnText(Boolean(textEl));
     };
 
     const onMouseLeave = () => setVisible(false);
@@ -76,34 +55,18 @@ export function CustomCursor() {
     <div
       ref={cursorRef}
       aria-hidden="true"
-      style={{
-        marginLeft: mode === "text" ? "-0.75px" : "-6px",
-        marginTop:
-          mode === "text" ? `-${Math.round(textHeight / 2)}px` : "-6px",
-      }}
-      className={`pointer-events-none fixed top-0 left-0 z-50 transition-[margin,opacity] duration-150 ease-out hidden md:flex items-center ${
+      className={`pointer-events-none fixed top-0 left-0 z-50 -ml-3.5 -mt-3.5 h-7 w-7 rounded-full flex items-center justify-center transition-opacity duration-150 hidden md:flex ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     >
-      {mode === "text" && (
-        <span
-          style={{ height: `${textHeight}px` }}
-          className="block w-[1.5px] rounded-full bg-[#6E4A34]/75 transition-[height] duration-150 ease-out"
-        />
-      )}
-
-      {mode === "link" && (
-        <span className="inline-flex items-center gap-1.5">
-          <span className="block h-2 w-2 rounded-full bg-[#4E342E]" />
-          <span className="font-mono text-[10px] font-medium leading-none text-[#5C4033]">
-            {linkGlyph}
-          </span>
-        </span>
-      )}
-
-      {mode === "default" && (
-        <span className="block h-3 w-3 rounded-full bg-[#4E342E]/75" />
-      )}
+      {/* Soft brown aura when gliding over selectable text */}
+      <span
+        className={`absolute inset-0 rounded-full bg-[#6E4A34]/14 transition-transform duration-200 ease-out ${
+          onText ? "scale-100" : "scale-0"
+        }`}
+      />
+      {/* Core espresso dot */}
+      <span className="relative block h-2.5 w-2.5 rounded-full bg-[#4E342E]/80" />
     </div>
   );
 }

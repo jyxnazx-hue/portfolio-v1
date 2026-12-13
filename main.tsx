@@ -7,10 +7,11 @@ import { LeafMark } from "./components/LeafMark";
 
 const FRAMES = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"];
 
-interface InkDrop {
+interface StarNode {
   id: number;
   x: number;
   y: number;
+  createdAt: number;
 }
 
 function AsciiLoader() {
@@ -31,20 +32,23 @@ function AsciiLoader() {
 }
 
 function App() {
-  const [inkDrops, setInkDrops] = useState<InkDrop[]>([]);
+  const [nodes, setNodes] = useState<StarNode[]>([]);
 
   const handleCanvasClick = (e: React.MouseEvent<HTMLElement>) => {
     const target = e.target as HTMLElement;
-    if (target.closest("h1, p, a, button, [data-cursor='link'], header")) {
+    if (target.closest("h1, p, a, button, footer, header")) {
       return;
     }
 
-    const id = Date.now() + Math.random();
-    setInkDrops((prev) => [...prev, { id, x: e.clientX, y: e.clientY }]);
+    const now = Date.now();
+    const id = now + Math.random();
+    const newNode: StarNode = { id, x: e.clientX, y: e.clientY, createdAt: now };
+
+    setNodes((prev) => [...prev.slice(-7), newNode]);
 
     window.setTimeout(() => {
-      setInkDrops((prev) => prev.filter((drop) => drop.id !== id));
-    }, 1450);
+      setNodes((prev) => prev.filter((n) => n.id !== id));
+    }, 2400);
   };
 
   return (
@@ -52,29 +56,44 @@ function App() {
       <CustomCursor />
       <AsciiBackground />
 
-      {/* Poetic sepia ink-drop layer on empty clicks */}
-      <div
+      {/* Fleeting constellation thread layer */}
+      <svg
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-20 overflow-hidden"
+        className="pointer-events-none fixed inset-0 z-20 h-full w-full"
       >
-        {inkDrops.map((drop) => (
-          <span
-            key={drop.id}
-            style={{ left: drop.x, top: drop.y }}
-            className="animate-ink-drop absolute flex items-center justify-center"
-          >
-            <span className="h-5 w-5 rounded-full border border-[#6E4A34]/25 flex items-center justify-center">
-              <span className="h-1 w-1 rounded-full bg-[#4E342E]/75" />
-            </span>
-          </span>
-        ))}
-      </div>
+        {nodes.map((node, i) => {
+          const prev = i > 0 ? nodes[i - 1] : null;
+          const isLinked = prev && node.createdAt - prev.createdAt < 2400;
+
+          return (
+            <g key={node.id} className="transition-opacity duration-700">
+              {isLinked && prev && (
+                <line
+                  x1={prev.x}
+                  y1={prev.y}
+                  x2={node.x}
+                  y2={node.y}
+                  stroke="rgba(110, 74, 52, 0.28)"
+                  strokeWidth="0.75"
+                  strokeDasharray="2 2"
+                />
+              )}
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r="1.6"
+                fill="rgba(78, 52, 46, 0.72)"
+              />
+            </g>
+          );
+        })}
+      </svg>
 
       <main
         onClick={handleCanvasClick}
         className="relative z-10 min-h-screen bg-[#FAF9F7]/65 text-[#1C1917] flex flex-col items-center justify-between px-6 py-10 md:py-12 font-sans font-medium antialiased select-text"
       >
-        {/* Top poetic signature mark */}
+        {/* Top orbital Venn mark */}
         <header className="flex items-center justify-center">
           <LeafMark />
         </header>
@@ -99,29 +118,17 @@ function App() {
           </div>
         </section>
 
-        {/* Footer social placeholders */}
+        {/* Footer social placeholders with left-to-right underline draw */}
         <footer className="flex items-center justify-center gap-3 font-mono text-[12px] font-medium tracking-wide text-[#A8A29E]">
-          <span
-            data-cursor="link"
-            data-glyph="↗"
-            className="px-1.5 py-1 hover:text-[#4E342E] transition-colors duration-200"
-          >
+          <span className="social-underline px-1 py-0.5 hover:text-[#4E342E] transition-colors duration-200">
             GITHUB
           </span>
           <span className="text-[#D6D3D1]">·</span>
-          <span
-            data-cursor="link"
-            data-glyph="↗"
-            className="px-1.5 py-1 hover:text-[#4E342E] transition-colors duration-200"
-          >
+          <span className="social-underline px-1 py-0.5 hover:text-[#4E342E] transition-colors duration-200">
             X
           </span>
           <span className="text-[#D6D3D1]">·</span>
-          <span
-            data-cursor="link"
-            data-glyph="@"
-            className="px-1.5 py-1 hover:text-[#4E342E] transition-colors duration-200"
-          >
+          <span className="social-underline px-1 py-0.5 hover:text-[#4E342E] transition-colors duration-200">
             EMAIL
           </span>
         </footer>
