@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import ReactDOM from "react-dom/client";
+import { Analytics } from "@vercel/analytics/react";
 import "./styles/main.css";
 import { CustomCursor } from "./components/CustomCursor";
+import { WarmScenery } from "./components/WarmScenery";
 import { AsciiBackground } from "./components/AsciiBackground";
 import { LeafMark } from "./components/LeafMark";
 
@@ -53,8 +55,12 @@ function App() {
 
   return (
     <>
+      <Analytics />
       <CustomCursor />
-      <AsciiBackground />
+      <WarmScenery />
+      <div className="opacity-65">
+        <AsciiBackground />
+      </div>
 
       {/* Fleeting constellation thread layer */}
       <svg
@@ -91,26 +97,26 @@ function App() {
 
       <main
         onClick={handleCanvasClick}
-        className="relative z-10 min-h-screen bg-[#FAF9F7]/65 text-[#1C1917] flex flex-col items-center justify-between px-6 py-10 md:py-12 font-sans font-medium antialiased select-text"
+        className="relative z-10 min-h-screen text-[#1C1917] flex flex-col items-center justify-between px-6 py-10 md:py-12 font-sans antialiased select-text"
       >
-        {/* Top orbital Venn mark */}
+        {/* Top poetic star/flower mark */}
         <header className="flex items-center justify-center">
           <LeafMark />
         </header>
 
         {/* Centered identity & positioning */}
         <section className="max-w-md text-center space-y-4">
-          <div className="space-y-2">
-            <h1 className="text-[19px] font-medium tracking-tight text-[#1C1917]">
+          <div className="space-y-2.5">
+            <h1 className="text-[19px] tracking-tight text-[#1C1917]">
               Jyothsna
             </h1>
-            <p className="text-[15.5px] font-medium leading-relaxed text-[#57534E]">
+            <p className="text-[15px] leading-relaxed text-[#57534E]">
               Designing and building the next layer of Human-AI interaction—with
               friction, agency, and craft at the center.
             </p>
           </div>
 
-          <div className="pt-1 flex items-center justify-center font-mono text-[12px] font-medium tracking-wide text-[#78716C]">
+          <div className="pt-1 flex items-center justify-center text-[11.5px] tracking-wider uppercase text-[#78716C] tabular-nums">
             <span className="inline-flex items-center gap-1.5">
               <AsciiLoader />
               <span>building in progress</span>
@@ -118,17 +124,26 @@ function App() {
           </div>
         </section>
 
-        {/* Footer social placeholders with left-to-right underline draw */}
-        <footer className="flex items-center justify-center gap-3 font-mono text-[12px] font-medium tracking-wide text-[#A8A29E]">
-          <span className="social-underline px-1 py-0.5 hover:text-[#4E342E] transition-colors duration-200">
+        {/* Footer social placeholders with corner brackets */}
+        <footer className="flex items-center justify-center gap-2 text-[11.5px] tracking-widest uppercase text-[#9C948C]">
+          <span
+            data-cursor="link"
+            className="social-bracket hover:text-[#4E342E]"
+          >
             GITHUB
           </span>
-          <span className="text-[#D6D3D1]">·</span>
-          <span className="social-underline px-1 py-0.5 hover:text-[#4E342E] transition-colors duration-200">
+          <span className="text-[#D6CFC7]">·</span>
+          <span
+            data-cursor="link"
+            className="social-bracket hover:text-[#4E342E]"
+          >
             X
           </span>
-          <span className="text-[#D6D3D1]">·</span>
-          <span className="social-underline px-1 py-0.5 hover:text-[#4E342E] transition-colors duration-200">
+          <span className="text-[#D6CFC7]">·</span>
+          <span
+            data-cursor="link"
+            className="social-bracket hover:text-[#4E342E]"
+          >
             EMAIL
           </span>
         </footer>

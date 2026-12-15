@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 export function CustomCursor() {
   const cursorRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(false);
-  const [onText, setOnText] = useState(false);
+  const [mode, setMode] = useState<"default" | "text" | "link">("default");
 
   useEffect(() => {
     if (window.matchMedia("(pointer: coarse)").matches) return;
@@ -22,8 +22,16 @@ export function CustomCursor() {
 
     const onMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
+      const linkEl = target.closest("a, button, [data-cursor='link']");
       const textEl = target.closest("h1, p, [data-cursor='text']");
-      setOnText(Boolean(textEl));
+
+      if (linkEl) {
+        setMode("link");
+      } else if (textEl) {
+        setMode("text");
+      } else {
+        setMode("default");
+      }
     };
 
     const onMouseLeave = () => setVisible(false);
@@ -51,22 +59,39 @@ export function CustomCursor() {
     };
   }, [visible]);
 
+  const shapeStyle =
+    mode === "text"
+      ? {
+          width: "16px",
+          height: "1.5px",
+          marginLeft: "-8px",
+          marginTop: "-0.75px",
+          backgroundColor: "rgba(78, 52, 46, 0.85)",
+        }
+      : mode === "link"
+        ? {
+            width: "5px",
+            height: "5px",
+            marginLeft: "-2.5px",
+            marginTop: "-2.5px",
+            backgroundColor: "rgba(78, 52, 46, 0.9)",
+          }
+        : {
+            width: "11px",
+            height: "11px",
+            marginLeft: "-5.5px",
+            marginTop: "-5.5px",
+            backgroundColor: "rgba(78, 52, 46, 0.76)",
+          };
+
   return (
     <div
       ref={cursorRef}
       aria-hidden="true"
-      className={`pointer-events-none fixed top-0 left-0 z-50 -ml-3.5 -mt-3.5 h-7 w-7 rounded-full flex items-center justify-center transition-opacity duration-150 hidden md:flex ${
+      style={shapeStyle}
+      className={`pointer-events-none fixed top-0 left-0 z-50 rounded-full transition-[width,height,margin,background-color,opacity] duration-150 ease-out hidden md:block ${
         visible ? "opacity-100" : "opacity-0"
       }`}
-    >
-      {/* Soft brown aura when gliding over selectable text */}
-      <span
-        className={`absolute inset-0 rounded-full bg-[#6E4A34]/14 transition-transform duration-200 ease-out ${
-          onText ? "scale-100" : "scale-0"
-        }`}
-      />
-      {/* Core espresso dot */}
-      <span className="relative block h-2.5 w-2.5 rounded-full bg-[#4E342E]/80" />
-    </div>
+    />
   );
 }
