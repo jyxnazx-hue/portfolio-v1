@@ -62,10 +62,10 @@ export function CustomCursor() {
   const shapeStyle =
     mode === "text"
       ? {
-          width: "16px",
-          height: "1.5px",
-          marginLeft: "-8px",
-          marginTop: "-0.75px",
+          width: "1.5px",
+          height: "20px",
+          marginLeft: "-0.75px",
+          marginTop: "-10px",
           backgroundColor: "rgba(78, 52, 46, 0.85)",
         }
       : mode === "link"
