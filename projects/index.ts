@@ -1,52 +1,51 @@
 export interface ProjectItem {
   id: string;
-  label: string;
   title: string;
-  details: string;
-  status?: 'live' | 'overview' | 'lab';
+  subtitle: string;
+  info: string;
 }
 
 export const PROJECTS: ProjectItem[] = [
   {
-    id: 'artrealm',
-    label: 'artrealm',
-    title: 'Artrealm — Spatial Art Discovery',
-    details: '0-to-1 spatial discovery interface backed by 50+ HCI papers & Horizon Lens X-axis navigation.',
-    status: 'live',
+    id: "artrealm",
+    title: "artrealm",
+    subtitle: "3d spatial-semantic museum & cultural exploration canvas",
+    info: "react · three.js · biaxial x/y navigation, pigment-reactive lighting & x-ray layers",
   },
   {
-    id: 'ai-design-thesis',
-    label: 'ai design thesis',
-    title: 'Human-AI Interaction Framework',
-    details: '5-level interaction taxonomy & deterministic state matrices for non-deterministic systems.',
-    status: 'live',
+    id: "ai-design-thesis",
+    title: "ai design thesis",
+    subtitle: "5-level human-ai interaction taxonomy & delegation model",
+    info: "100+ papers synthesized · maps human agency, choice gates & background autonomy",
   },
   {
-    id: 'fictionflow',
-    label: 'fictionflow',
-    title: 'FictionFlow AI — Multimodal Narrative OS',
-    details: 'Spatial generative writing & lore continuity architecture (IP-protected overview).',
-    status: 'overview',
+    id: "fictionflow",
+    title: "fictionflow",
+    subtitle: "non-linear world-building canvas & narrative lore auditor",
+    info: "story canvas · world sheet & live lore consistency checking for writers",
   },
   {
-    id: 'analog-app',
-    label: 'analog app',
-    title: 'Write · Bubbles · Threads',
-    details: 'Tactile stitched-booklet mobile concept for quiet, distraction-free personal reflection.',
-    status: 'overview',
+    id: "semantic-locks",
+    title: "semantic locks",
+    subtitle: "granular meaning-preservation primitive for iterative editing",
+    info: "span locking · diff-and-pick merging & non-destructive regeneration controls",
   },
   {
-    id: 'design-experiments',
-    label: 'design experiments',
-    title: 'Interaction & Motion Studies',
-    details: 'Negative-space layouts, tactile spring physics, and seated WebXR spatial prototypes.',
-    status: 'lab',
+    id: "analog-app",
+    title: "analog app",
+    subtitle: "personal radio voice-journal & tactile daily relic concepts",
+    info: "low-screen-time mobile studies · voice radio notes & physical-feel artifacts",
   },
   {
-    id: 'software-systems',
-    label: 'software systems',
-    title: 'IndexLabs R&D & AI Systems',
-    details: 'ARC-AGI-2 visual reasoning pipelines, OpenEnv RL research agent & SSE observability logs.',
-    status: 'lab',
+    id: "design-experiments",
+    title: "design experiments",
+    subtitle: "kinetic typography, positive friction & spring-physics sketches",
+    info: "elastic rope text repulsion · mobile micro-interactions & tactile motion cues",
+  },
+  {
+    id: "software-systems",
+    title: "software systems",
+    subtitle: "rl environments, mcp knowledge graphs & error storytelling",
+    info: "pytorch rl sandboxes · arc-agi grid solvers, mcp graph index & chronicle log",
   },
 ];
