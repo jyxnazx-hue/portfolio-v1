@@ -197,11 +197,10 @@ export function SplitIndexView() {
                   onMouseEnter={() => handleSelectPreview(project.id)}
                   onFocus={() => handleSelectPreview(project.id)}
                   onClick={() => handleOpenCaseStudy(project.id)}
-                  className={`group flex items-center gap-2.5 text-right text-[15px] transition-colors duration-200 ${
-                    isActive
+                  className={`group flex items-center gap-2.5 text-right text-[15px] transition-colors duration-200 ${isActive
                       ? "text-[#1C1917] font-medium"
                       : "text-[#78716C] hover:text-[#292524]"
-                  }`}
+                    }`}
                 >
                   <span>
                     {project.title}
@@ -209,11 +208,10 @@ export function SplitIndexView() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`h-[5px] w-[5px] rounded-full bg-[#6E4A34] transition-all duration-200 ${
-                      isActive
+                    className={`h-[5px] w-[5px] rounded-full bg-[#6E4A34] transition-all duration-200 ${isActive
                         ? "opacity-85 scale-100"
                         : "opacity-0 scale-50 group-hover:opacity-45 group-hover:scale-90"
-                    }`}
+                      }`}
                   />
                 </button>
               );
@@ -263,11 +261,10 @@ export function SplitIndexView() {
         className="hidden lg:flex w-3 -ml-1.5 z-20 items-center justify-center group select-none"
       >
         <div
-          className={`h-full w-[1px] transition-colors duration-200 ${
-            isDragging
+          className={`h-full w-[1px] transition-colors duration-200 ${isDragging
               ? "bg-[#5C4033]/55"
               : "bg-[#6E4A34]/15 group-hover:bg-[#5C4033]/40"
-          }`}
+            }`}
         />
       </div>
 
