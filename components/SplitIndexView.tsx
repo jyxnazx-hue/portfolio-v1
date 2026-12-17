@@ -4,92 +4,63 @@ import { LeafMark } from "./LeafMark";
 
 export function SplitIndexView() {
   const [activeId, setActiveId] = useState<string>(PROJECTS[0].id);
-  const [leftWidth, setLeftWidth] = useState<number>(43);
+  const [openedProjectId, setOpenedProjectId] = useState<string | null>(null);
+  const [leftWidth, setLeftWidth] = useState<number>(44);
   const [isDragging, setIsDragging] = useState<boolean>(false);
   const [showAbout, setShowAbout] = useState<boolean>(false);
   const [showTrinkets, setShowTrinkets] = useState<boolean>(false);
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const rightPaneRef = useRef<HTMLElement>(null);
-  const cardRefs = useRef<Record<string, HTMLDivElement | null>>({});
-  const isProgrammaticScroll = useRef<boolean>(false);
-  const scrollLockTimer = useRef<number | null>(null);
 
-  const scrollProjectIntoView = (id: string) => {
+  const activeProject: ProjectItem =
+    PROJECTS.find((p) => p.id === activeId) || PROJECTS[0];
+
+  const openedProject: ProjectItem | null = openedProjectId
+    ? PROJECTS.find((p) => p.id === openedProjectId) || null
+    : null;
+
+  // Hovering opens/switches the preview cleanly without scrolling
+  const handleSelectPreview = (id: string) => {
     setActiveId(id);
-    const targetCard = cardRefs.current[id];
-    const pane = rightPaneRef.current;
-    if (!targetCard || !pane) return;
-
-    isProgrammaticScroll.current = true;
-    if (scrollLockTimer.current) {
-      window.clearTimeout(scrollLockTimer.current);
+    if (openedProjectId) {
+      setOpenedProjectId(id);
     }
-
-    targetCard.scrollIntoView({
-      behavior: "smooth",
-      block: "center",
-    });
-
-    scrollLockTimer.current = window.setTimeout(() => {
-      isProgrammaticScroll.current = false;
-    }, 650);
   };
 
-  // Keyboard navigation (ArrowUp / ArrowDown)
+  // Clicking opens the project's case study in the right pane
+  const handleOpenCaseStudy = (id: string) => {
+    setActiveId(id);
+    setOpenedProjectId(id);
+  };
+
+  // Keyboard navigation (ArrowUp / ArrowDown to switch, Enter to open/close)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-      const idx = PROJECTS.findIndex((p) => p.id === activeId);
-      if (idx === -1) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        const idx = PROJECTS.findIndex((p) => p.id === activeId);
+        if (idx === -1) return;
 
-      e.preventDefault();
-      if (e.key === "ArrowDown") {
-        const next = (idx + 1) % PROJECTS.length;
-        scrollProjectIntoView(PROJECTS[next].id);
-      } else {
-        const prev = (idx - 1 + PROJECTS.length) % PROJECTS.length;
-        scrollProjectIntoView(PROJECTS[prev].id);
+        e.preventDefault();
+        const nextIdx =
+          e.key === "ArrowDown"
+            ? (idx + 1) % PROJECTS.length
+            : (idx - 1 + PROJECTS.length) % PROJECTS.length;
+        const nextId = PROJECTS[nextIdx].id;
+        setActiveId(nextId);
+        if (openedProjectId) {
+          setOpenedProjectId(nextId);
+        }
+      } else if (e.key === "Enter" && document.activeElement?.tagName === "BODY") {
+        setOpenedProjectId((prev) => (prev ? null : activeId));
+      } else if (e.key === "Escape" && openedProjectId) {
+        setOpenedProjectId(null);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeId]);
-
-  // Sync active project when manually scrolling the right pane
-  useEffect(() => {
-    const pane = rightPaneRef.current;
-    if (!pane) return;
-
-    const handleScroll = () => {
-      if (isProgrammaticScroll.current) return;
-
-      const paneRect = pane.getBoundingClientRect();
-      const paneCenter = paneRect.top + paneRect.height * 0.42;
-
-      let closestId = PROJECTS[0].id;
-      let closestDist = Infinity;
-
-      for (const project of PROJECTS) {
-        const el = cardRefs.current[project.id];
-        if (!el) continue;
-        const rect = el.getBoundingClientRect();
-        const cardCenter = rect.top + rect.height / 2;
-        const dist = Math.abs(cardCenter - paneCenter);
-        if (dist < closestDist) {
-          closestDist = dist;
-          closestId = project.id;
-        }
-      }
-
-      setActiveId(closestId);
-    };
-
-    pane.addEventListener("scroll", handleScroll, { passive: true });
-    return () => pane.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [activeId, openedProjectId]);
 
   // Draggable vertical divider
   useEffect(() => {
@@ -99,7 +70,7 @@ export function SplitIndexView() {
       if (!containerRef.current) return;
       const rect = containerRef.current.getBoundingClientRect();
       const pct = ((e.clientX - rect.left) / rect.width) * 100;
-      setLeftWidth(Math.min(52, Math.max(36, pct)));
+      setLeftWidth(Math.min(54, Math.max(38, pct)));
     };
 
     const onMouseUp = () => setIsDragging(false);
@@ -121,12 +92,12 @@ export function SplitIndexView() {
   return (
     <div
       ref={containerRef}
-      className="min-h-screen lg:h-screen lg:overflow-hidden w-full bg-[#FAF9F7] text-[#1C1917] font-serif antialiased flex flex-col lg:flex-row selection:bg-[#6E4A34]/15"
+      className="min-h-screen w-full bg-[#FAF9F7] text-[#1C1917] font-serif antialiased flex flex-col lg:flex-row selection:bg-[#6E4A34]/15"
     >
-      {/* LEFT PANE: Identity, Snug Right-Aligned Project Index, Meta */}
+      {/* LEFT PANE: Identity, Spacious Gap, Snug Right-Aligned Project Index, Meta */}
       <aside
         style={{ "--left-w": `${leftWidth}%` } as React.CSSProperties}
-        className="w-full lg:w-[var(--left-w)] lg:h-full flex flex-col justify-between px-7 py-8 md:px-11 md:py-10 shrink-0"
+        className="w-full lg:w-[var(--left-w)] lg:min-h-screen flex flex-col justify-between px-7 py-8 md:px-11 md:py-10 shrink-0"
       >
         {/* Top Row: Mark + Trinkets */}
         <header className="flex items-center justify-between">
@@ -170,16 +141,16 @@ export function SplitIndexView() {
           </div>
         )}
 
-        {/* Middle Row: Bio on Left + Project Titles Snug Against Divider on Right */}
-        <div className="my-12 lg:my-0 grid grid-cols-1 sm:grid-cols-12 gap-6 items-start">
+        {/* Middle Row: Wider Gap Between Bio (Left) and Project Titles Snug to Divider (Right) */}
+        <div className="my-12 lg:my-0 grid grid-cols-1 sm:grid-cols-12 gap-10 sm:gap-12 items-start">
           {/* Left Bio Block */}
-          <div className="sm:col-span-6 space-y-3 pr-3">
+          <div className="sm:col-span-7 space-y-3">
             <h1 className="text-[18px] font-medium tracking-tight text-[#1C1917]">
               Jyothsna
             </h1>
-            <p className="text-[15px] leading-[1.6] text-[#44403C]">
-              Product Designer who likes to work on frontier AI systems and
-              build at the intersection of design and engineering.
+            <p className="text-[15px] leading-[1.65] text-[#44403C]">
+              Designing and building tactile Human-AI interaction systems and
+              spatial tools from first principles.
             </p>
             <div className="pt-1">
               <button
@@ -197,39 +168,45 @@ export function SplitIndexView() {
             </div>
 
             {showAbout && (
-              <div className="pt-2 border-t border-[#6E4A34]/15 text-[14px] leading-relaxed text-[#57534E] space-y-2 animate-stage-enter">
+              <div className="pt-2.5 border-t border-[#6E4A34]/15 text-[14px] leading-relaxed text-[#57534E] space-y-2 animate-stage-enter">
                 <p>
-                  Designing and coding 0→1 Human-AI workflows, spatial canvases,
-                  and non-destructive editing primitives from first principles.
+                  Product designer and coded-prototype builder focused on
+                  non-destructive AI workflows, spatial canvases, and clear
+                  human agency.
                 </p>
                 <p className="text-[13px] text-[#78716C] italic">
-                  hover or use ↑ / ↓ keys to step through works.
+                  hover to preview · click to open · ↑ / ↓ to step
                 </p>
               </div>
             )}
           </div>
 
-          {/* Right Project List Snug Right Up Next to Divider */}
+          {/* Right Project List Snug Right Next to Divider */}
           <nav
             aria-label="Selected works"
-            className="sm:col-span-6 flex flex-col items-start sm:items-end sm:pr-3 space-y-2"
+            className="sm:col-span-5 flex flex-col items-start sm:items-end sm:pr-2 space-y-2"
           >
             {PROJECTS.map((project) => {
               const isActive = project.id === activeId;
+              const isOpened = project.id === openedProjectId;
               return (
                 <button
                   key={project.id}
                   type="button"
                   data-cursor="link"
-                  onMouseEnter={() => scrollProjectIntoView(project.id)}
-                  onClick={() => scrollProjectIntoView(project.id)}
+                  onMouseEnter={() => handleSelectPreview(project.id)}
+                  onFocus={() => handleSelectPreview(project.id)}
+                  onClick={() => handleOpenCaseStudy(project.id)}
                   className={`group flex items-center gap-2.5 text-right text-[15px] transition-colors duration-200 ${
                     isActive
                       ? "text-[#1C1917] font-medium"
                       : "text-[#78716C] hover:text-[#292524]"
                   }`}
                 >
-                  <span>{project.title}</span>
+                  <span>
+                    {project.title}
+                    {isOpened ? " ↗" : ""}
+                  </span>
                   <span
                     aria-hidden="true"
                     className={`h-[5px] w-[5px] rounded-full bg-[#6E4A34] transition-all duration-200 ${
@@ -294,71 +271,92 @@ export function SplitIndexView() {
         />
       </div>
 
-      {/* RIGHT PANE: Scrollable Stack of Project Placeholders + Details */}
+      {/* RIGHT PANE: Static Split Stage (Opens Active Project on Hover, Case Study on Click) */}
       <section
-        ref={rightPaneRef}
-        aria-label="Project previews"
-        className="flex-1 lg:h-full lg:overflow-y-auto scroll-smooth px-6 py-12 md:px-14 space-y-24"
+        aria-live="polite"
+        className="flex-1 min-h-[60vh] lg:min-h-screen flex flex-col items-center justify-center px-6 py-12 md:px-14"
       >
-        {PROJECTS.map((project: ProjectItem) => {
-          const isActive = project.id === activeId;
-          return (
-            <article
-              key={project.id}
-              ref={(el) => {
-                cardRefs.current[project.id] = el;
-              }}
-              className="min-h-[76vh] flex flex-col items-center justify-center"
-            >
-              <div
-                className={`w-full max-w-[600px] flex flex-col items-center transition-opacity duration-300 ${
-                  isActive ? "opacity-100" : "opacity-80"
-                }`}
+        {openedProject ? (
+          <div
+            key={`case-${openedProject.id}`}
+            className="w-full max-w-[600px] rounded-[3px] border border-[#6E4A34]/16 bg-[#FAF9F7] p-7 md:p-9 space-y-5 animate-stage-enter font-sans"
+          >
+            <div className="flex items-center justify-between text-[12.5px] text-[#78716C]">
+              <span className="font-serif italic text-[14px]">
+                case study · {openedProject.title}
+              </span>
+              <button
+                type="button"
+                data-cursor="link"
+                onClick={() => setOpenedProjectId(null)}
+                className="text-[#57534E] hover:text-[#3E2723] transition-colors"
               >
-                {/* Clean Untouched Placeholder Box */}
-                <div className="relative w-full aspect-[16/10] rounded-[3px] border border-[#6E4A34]/16 bg-[#F3F1ED]">
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-2.5 left-3 text-[11px] text-[#6E4A34]/40"
-                  >
-                    ⌜
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute top-2.5 right-3 text-[11px] text-[#6E4A34]/40"
-                  >
-                    ⌝
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-2.5 left-3 text-[11px] text-[#6E4A34]/40"
-                  >
-                    ⌞
-                  </span>
-                  <span
-                    aria-hidden="true"
-                    className="absolute bottom-2.5 right-3 text-[11px] text-[#6E4A34]/40"
-                  >
-                    ⌟
-                  </span>
-                </div>
+                ← back to preview
+              </button>
+            </div>
 
-                {/* Title, Subtitle & Extra Info Below */}
-                <div className="mt-5 text-center space-y-1.5 max-w-md">
-                  <h2 className="text-[15.5px] font-medium text-[#1C1917]">
-                    {project.title}
-                  </h2>
-                  <p className="text-[14px] text-[#57534E]">
-                    {project.subtitle}
-                  </p>
-                  <p className="text-[13px] text-[#8C7F76] leading-relaxed">
-                    {project.info}
-                  </p>
-                </div>
-              </div>
-            </article>
-          );
-        })}
+            <div className="space-y-1.5">
+              <h2 className="text-[18px] font-medium text-[#1C1917]">
+                {openedProject.title}
+              </h2>
+              <p className="text-[14px] text-[#57534E]">
+                {openedProject.subtitle}
+              </p>
+            </div>
+
+            <div className="w-full aspect-[16/10] rounded-[3px] border border-[#6E4A34]/14 bg-[#F3F1ED]" />
+
+            <p className="text-[13.5px] leading-relaxed text-[#57534E]">
+              {openedProject.info}
+            </p>
+          </div>
+        ) : (
+          <div
+            key={`preview-${activeProject.id}`}
+            className="w-full max-w-[600px] flex flex-col items-center animate-stage-enter"
+          >
+            {/* Clean Untouched Placeholder Box */}
+            <div className="relative w-full aspect-[16/10] rounded-[3px] border border-[#6E4A34]/16 bg-[#F3F1ED]">
+              <span
+                aria-hidden="true"
+                className="absolute top-2.5 left-3 text-[11px] text-[#6E4A34]/40"
+              >
+                ⌜
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute top-2.5 right-3 text-[11px] text-[#6E4A34]/40"
+              >
+                ⌝
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2.5 left-3 text-[11px] text-[#6E4A34]/40"
+              >
+                ⌞
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute bottom-2.5 right-3 text-[11px] text-[#6E4A34]/40"
+              >
+                ⌟
+              </span>
+            </div>
+
+            {/* Title, Subtitle & Extra Info Below */}
+            <div className="mt-5 text-center space-y-1.5 max-w-md">
+              <h2 className="text-[15.5px] font-medium text-[#1C1917]">
+                {activeProject.title}
+              </h2>
+              <p className="text-[14px] text-[#57534E]">
+                {activeProject.subtitle}
+              </p>
+              <p className="text-[13px] text-[#8C7F76] leading-relaxed">
+                {activeProject.info}
+              </p>
+            </div>
+          </div>
+        )}
       </section>
     </div>
   );
