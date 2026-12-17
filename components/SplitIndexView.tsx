@@ -4,6 +4,8 @@ import { LeafMark } from "./LeafMark";
 
 export function SplitIndexView() {
   const [activeId, setActiveId] = useState<string>(PROJECTS[0].id);
+  const [displayedId, setDisplayedId] = useState<string>(PROJECTS[0].id);
+  const [isFadingPreview, setIsFadingPreview] = useState<boolean>(false);
   const [openedProjectId, setOpenedProjectId] = useState<string | null>(null);
   const [leftWidth, setLeftWidth] = useState<number>(44);
   const [isDragging, setIsDragging] = useState<boolean>(false);
@@ -12,27 +14,70 @@ export function SplitIndexView() {
   const [copiedEmail, setCopiedEmail] = useState<boolean>(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const hoverTimerRef = useRef<number | null>(null);
+  const swapTimerRef = useRef<number | null>(null);
 
   const activeProject: ProjectItem =
     PROJECTS.find((p) => p.id === activeId) || PROJECTS[0];
+
+  const previewProject: ProjectItem =
+    PROJECTS.find((p) => p.id === displayedId) || activeProject;
 
   const openedProject: ProjectItem | null = openedProjectId
     ? PROJECTS.find((p) => p.id === openedProjectId) || null
     : null;
 
-  // Hovering opens/switches the preview cleanly without scrolling
-  const handleSelectPreview = (id: string) => {
+  const commitPreviewId = (id: string) => {
     setActiveId(id);
     if (openedProjectId) {
       setOpenedProjectId(id);
+      setDisplayedId(id);
+      return;
+    }
+    if (id === displayedId) return;
+
+    if (swapTimerRef.current) {
+      window.clearTimeout(swapTimerRef.current);
+    }
+
+    setIsFadingPreview(true);
+    swapTimerRef.current = window.setTimeout(() => {
+      setDisplayedId(id);
+      setIsFadingPreview(false);
+    }, 90);
+  };
+
+  const handleHoverProject = (id: string) => {
+    if (hoverTimerRef.current) {
+      window.clearTimeout(hoverTimerRef.current);
+    }
+    hoverTimerRef.current = window.setTimeout(() => {
+      commitPreviewId(id);
+    }, 60);
+  };
+
+  const handleLeaveProjectList = () => {
+    if (hoverTimerRef.current) {
+      window.clearTimeout(hoverTimerRef.current);
     }
   };
 
-  // Clicking opens the project's case study in the right pane
   const handleOpenCaseStudy = (id: string) => {
+    if (hoverTimerRef.current) {
+      window.clearTimeout(hoverTimerRef.current);
+    }
     setActiveId(id);
+    setDisplayedId(id);
+    setIsFadingPreview(false);
     setOpenedProjectId(id);
   };
+
+  useEffect(() => {
+    return () => {
+      if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+      if (swapTimerRef.current) window.clearTimeout(swapTimerRef.current);
+    };
+  }, []);
 
   // Keyboard navigation (ArrowUp / ArrowDown to switch, Enter to open/close)
   useEffect(() => {
@@ -46,11 +91,7 @@ export function SplitIndexView() {
           e.key === "ArrowDown"
             ? (idx + 1) % PROJECTS.length
             : (idx - 1 + PROJECTS.length) % PROJECTS.length;
-        const nextId = PROJECTS[nextIdx].id;
-        setActiveId(nextId);
-        if (openedProjectId) {
-          setOpenedProjectId(nextId);
-        }
+        commitPreviewId(PROJECTS[nextIdx].id);
       } else if (e.key === "Enter" && document.activeElement?.tagName === "BODY") {
         setOpenedProjectId((prev) => (prev ? null : activeId));
       } else if (e.key === "Escape" && openedProjectId) {
@@ -60,7 +101,7 @@ export function SplitIndexView() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [activeId, openedProjectId]);
+  }, [activeId, openedProjectId, displayedId]);
 
   // Draggable vertical divider
   useEffect(() => {
@@ -94,7 +135,7 @@ export function SplitIndexView() {
       ref={containerRef}
       className="min-h-screen w-full bg-[#FAF9F7] text-[#1C1917] font-serif antialiased flex flex-col lg:flex-row selection:bg-[#6E4A34]/15"
     >
-      {/* LEFT PANE: Identity, Spacious Gap, Snug Right-Aligned Project Index, Meta */}
+      {/* LEFT PANE: Identity, Snug Right-Aligned Project Index, Meta */}
       <aside
         style={{ "--left-w": `${leftWidth}%` } as React.CSSProperties}
         className="w-full lg:w-[var(--left-w)] lg:min-h-screen flex flex-col justify-between px-7 py-8 md:px-11 md:py-10 shrink-0"
@@ -119,7 +160,7 @@ export function SplitIndexView() {
 
         {/* Optional Trinkets Drawer */}
         {showTrinkets && (
-          <div className="my-5 rounded-md border border-[#6E4A34]/15 bg-[#F5F2EC]/70 p-4 text-[14px] leading-relaxed text-[#57534E] space-y-2 animate-stage-enter">
+          <div className="my-5 rounded-md border border-[#6E4A34]/15 bg-[#F5F2EC]/70 p-4 text-[14px] leading-relaxed text-[#57534E] space-y-2">
             <div className="flex items-center justify-between text-[12px] text-[#78716C]">
               <span>coded curiosities & micro-studies</span>
               <span>01 — 03</span>
@@ -141,16 +182,16 @@ export function SplitIndexView() {
           </div>
         )}
 
-        {/* Middle Row: Wider Gap Between Bio (Left) and Project Titles Snug to Divider (Right) */}
+        {/* Middle Row: Bio on Left + Project Titles Snug to Divider on Right */}
         <div className="my-12 lg:my-0 grid grid-cols-1 sm:grid-cols-12 gap-10 sm:gap-12 items-start">
           {/* Left Bio Block */}
           <div className="sm:col-span-7 space-y-3">
             <h1 className="text-[18px] font-medium tracking-tight text-[#1C1917]">
-              Jyothsna
+              jyothsna
             </h1>
             <p className="text-[15px] leading-[1.65] text-[#44403C]">
-              Designing and building tactile Human-AI interaction systems and
-              spatial tools from first principles.
+              designing and building Human-AI interaction systems and working
+              software.
             </p>
             <div className="pt-1">
               <button
@@ -168,11 +209,11 @@ export function SplitIndexView() {
             </div>
 
             {showAbout && (
-              <div className="pt-2.5 border-t border-[#6E4A34]/15 text-[14px] leading-relaxed text-[#57534E] space-y-2 animate-stage-enter">
+              <div className="pt-2.5 border-t border-[#6E4A34]/15 text-[14px] leading-relaxed text-[#57534E] space-y-2">
                 <p>
-                  Product designer and coded-prototype builder focused on
-                  non-destructive AI workflows, spatial canvases, and clear
-                  human agency.
+                  product designer and coded-prototype builder working on
+                  Human-AI workflows, spatial canvases, and non-destructive
+                  editing tools.
                 </p>
                 <p className="text-[13px] text-[#78716C] italic">
                   hover to preview · click to open · ↑ / ↓ to step
@@ -184,6 +225,7 @@ export function SplitIndexView() {
           {/* Right Project List Snug Right Next to Divider */}
           <nav
             aria-label="Selected works"
+            onMouseLeave={handleLeaveProjectList}
             className="sm:col-span-5 flex flex-col items-start sm:items-end sm:pr-2 space-y-2"
           >
             {PROJECTS.map((project) => {
@@ -194,13 +236,14 @@ export function SplitIndexView() {
                   key={project.id}
                   type="button"
                   data-cursor="link"
-                  onMouseEnter={() => handleSelectPreview(project.id)}
-                  onFocus={() => handleSelectPreview(project.id)}
+                  onMouseEnter={() => handleHoverProject(project.id)}
+                  onFocus={() => commitPreviewId(project.id)}
                   onClick={() => handleOpenCaseStudy(project.id)}
-                  className={`group flex items-center gap-2.5 text-right text-[15px] transition-colors duration-200 ${isActive
+                  className={`group flex items-center gap-2.5 text-right text-[15px] transition-colors duration-150 ${
+                    isActive
                       ? "text-[#1C1917] font-medium"
                       : "text-[#78716C] hover:text-[#292524]"
-                    }`}
+                  }`}
                 >
                   <span>
                     {project.title}
@@ -208,10 +251,11 @@ export function SplitIndexView() {
                   </span>
                   <span
                     aria-hidden="true"
-                    className={`h-[5px] w-[5px] rounded-full bg-[#6E4A34] transition-all duration-200 ${isActive
+                    className={`h-[5px] w-[5px] rounded-full bg-[#6E4A34] transition-all duration-150 ${
+                      isActive
                         ? "opacity-85 scale-100"
                         : "opacity-0 scale-50 group-hover:opacity-45 group-hover:scale-90"
-                      }`}
+                    }`}
                   />
                 </button>
               );
@@ -261,23 +305,21 @@ export function SplitIndexView() {
         className="hidden lg:flex w-3 -ml-1.5 z-20 items-center justify-center group select-none"
       >
         <div
-          className={`h-full w-[1px] transition-colors duration-200 ${isDragging
+          className={`h-full w-[1px] transition-colors duration-200 ${
+            isDragging
               ? "bg-[#5C4033]/55"
               : "bg-[#6E4A34]/15 group-hover:bg-[#5C4033]/40"
-            }`}
+          }`}
         />
       </div>
 
-      {/* RIGHT PANE: Static Split Stage (Opens Active Project on Hover, Case Study on Click) */}
+      {/* RIGHT PANE: Flicker-Free Preview Stage & Case Study View */}
       <section
         aria-live="polite"
         className="flex-1 min-h-[60vh] lg:min-h-screen flex flex-col items-center justify-center px-6 py-12 md:px-14"
       >
         {openedProject ? (
-          <div
-            key={`case-${openedProject.id}`}
-            className="w-full max-w-[600px] rounded-[3px] border border-[#6E4A34]/16 bg-[#FAF9F7] p-7 md:p-9 space-y-5 animate-stage-enter font-sans"
-          >
+          <div className="w-full max-w-[600px] rounded-[3px] border border-[#6E4A34]/16 bg-[#FAF9F7] p-7 md:p-9 space-y-5 font-sans">
             <div className="flex items-center justify-between text-[12.5px] text-[#78716C]">
               <span className="font-serif italic text-[14px]">
                 case study · {openedProject.title}
@@ -308,10 +350,7 @@ export function SplitIndexView() {
             </p>
           </div>
         ) : (
-          <div
-            key={`preview-${activeProject.id}`}
-            className="w-full max-w-[600px] flex flex-col items-center animate-stage-enter"
-          >
+          <div className="w-full max-w-[600px] flex flex-col items-center">
             {/* Clean Untouched Placeholder Box */}
             <div className="relative w-full aspect-[16/10] rounded-[3px] border border-[#6E4A34]/16 bg-[#F3F1ED]">
               <span
@@ -340,16 +379,20 @@ export function SplitIndexView() {
               </span>
             </div>
 
-            {/* Title, Subtitle & Extra Info Below */}
-            <div className="mt-5 text-center space-y-1.5 max-w-md">
+            {/* Title, Subtitle & Extra Info Below (Smooth Cross-Fade, No Remount) */}
+            <div
+              className={`mt-5 text-center space-y-1.5 max-w-md transition-opacity duration-150 ${
+                isFadingPreview ? "opacity-40" : "opacity-100"
+              }`}
+            >
               <h2 className="text-[15.5px] font-medium text-[#1C1917]">
-                {activeProject.title}
+                {previewProject.title}
               </h2>
               <p className="text-[14px] text-[#57534E]">
-                {activeProject.subtitle}
+                {previewProject.subtitle}
               </p>
               <p className="text-[13px] text-[#8C7F76] leading-relaxed">
-                {activeProject.info}
+                {previewProject.info}
               </p>
             </div>
           </div>
