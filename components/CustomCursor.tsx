@@ -22,12 +22,9 @@ export function CustomCursor() {
 
     const onMouseOver = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
-      const linkEl = target.closest("a, button, [data-cursor='link']");
-      const textEl = target.closest("h1, p, [data-cursor='text']");
-
-      if (linkEl) {
+      if (target.closest("a, button, [role='button']")) {
         setMode("link");
-      } else if (textEl) {
+      } else if (target.closest("h1, h2, p")) {
         setMode("text");
       } else {
         setMode("default");
@@ -37,8 +34,8 @@ export function CustomCursor() {
     const onMouseLeave = () => setVisible(false);
 
     const animate = () => {
-      currentX += (mouseX - currentX) * 0.24;
-      currentY += (mouseY - currentY) * 0.24;
+      currentX += (mouseX - currentX) * 0.28;
+      currentY += (mouseY - currentY) * 0.28;
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
@@ -63,25 +60,25 @@ export function CustomCursor() {
     mode === "text"
       ? {
           width: "1.5px",
-          height: "20px",
+          height: "18px",
           marginLeft: "-0.75px",
-          marginTop: "-10px",
-          backgroundColor: "rgba(78, 52, 46, 0.85)",
+          marginTop: "-9px",
+          backgroundColor: "rgba(68, 64, 60, 0.72)",
         }
       : mode === "link"
         ? {
-            width: "5px",
-            height: "5px",
-            marginLeft: "-2.5px",
-            marginTop: "-2.5px",
-            backgroundColor: "rgba(78, 52, 46, 0.9)",
+            width: "6px",
+            height: "6px",
+            marginLeft: "-3px",
+            marginTop: "-3px",
+            backgroundColor: "rgba(68, 64, 60, 0.85)",
           }
         : {
-            width: "11px",
-            height: "11px",
-            marginLeft: "-5.5px",
-            marginTop: "-5.5px",
-            backgroundColor: "rgba(78, 52, 46, 0.76)",
+            width: "10px",
+            height: "10px",
+            marginLeft: "-5px",
+            marginTop: "-5px",
+            backgroundColor: "rgba(68, 64, 60, 0.48)",
           };
 
   return (
