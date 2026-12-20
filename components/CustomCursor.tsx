@@ -34,8 +34,8 @@ export function CustomCursor() {
     const onMouseLeave = () => setVisible(false);
 
     const animate = () => {
-      currentX += (mouseX - currentX) * 0.28;
-      currentY += (mouseY - currentY) * 0.28;
+      currentX += (mouseX - currentX) * 0.3;
+      currentY += (mouseY - currentY) * 0.3;
 
       if (cursorRef.current) {
         cursorRef.current.style.transform = `translate3d(${currentX}px, ${currentY}px, 0)`;
@@ -63,22 +63,25 @@ export function CustomCursor() {
           height: "18px",
           marginLeft: "-0.75px",
           marginTop: "-9px",
-          backgroundColor: "rgba(68, 64, 60, 0.72)",
+          borderRadius: "9999px",
+          backgroundColor: "rgba(92, 64, 51, 0.72)",
         }
       : mode === "link"
         ? {
-            width: "6px",
-            height: "6px",
-            marginLeft: "-3px",
-            marginTop: "-3px",
-            backgroundColor: "rgba(68, 64, 60, 0.85)",
+            width: "5px",
+            height: "5px",
+            marginLeft: "-2.5px",
+            marginTop: "-2.5px",
+            borderRadius: "9999px",
+            backgroundColor: "rgba(92, 64, 51, 0.88)",
           }
         : {
-            width: "10px",
-            height: "10px",
-            marginLeft: "-5px",
-            marginTop: "-5px",
-            backgroundColor: "rgba(68, 64, 60, 0.48)",
+            width: "8px",
+            height: "8px",
+            marginLeft: "-4px",
+            marginTop: "-4px",
+            borderRadius: "9999px",
+            backgroundColor: "rgba(92, 64, 51, 0.36)",
           };
 
   return (
@@ -86,7 +89,7 @@ export function CustomCursor() {
       ref={cursorRef}
       aria-hidden="true"
       style={shapeStyle}
-      className={`pointer-events-none fixed top-0 left-0 z-50 rounded-full transition-[width,height,margin,background-color,opacity] duration-150 ease-out hidden md:block ${
+      className={`pointer-events-none fixed top-0 left-0 z-50 transition-[width,height,margin,background-color,opacity] duration-150 ease-out hidden md:block ${
         visible ? "opacity-100" : "opacity-0"
       }`}
     />

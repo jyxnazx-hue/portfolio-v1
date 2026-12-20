@@ -15,10 +15,10 @@ export function SplitIndexView() {
 
   const activeProject = PROJECTS[activeIndex];
 
-  // Show two projects in view: active project + its immediate neighbor
-  const visiblePair = useMemo(() => {
-    const second = PROJECTS[(activeIndex + 1) % PROJECTS.length];
-    return [activeProject, second];
+  // Two project covers stacked vertically on the right
+  const verticalPair = useMemo(() => {
+    const nextProject = PROJECTS[(activeIndex + 1) % PROJECTS.length];
+    return [activeProject, nextProject];
   }, [activeIndex, activeProject]);
 
   const openedProject: ProjectItem | null = openedProjectId
@@ -71,22 +71,25 @@ export function SplitIndexView() {
 
   return (
     <div className="min-h-screen w-full bg-[#FAF9F6] text-[#1C1917] font-serif antialiased flex flex-col lg:flex-row">
-      {/* LEFT PANE: Minimal Hireable Identity + Index (No Divider Line) */}
+      {/* LEFT PANE: Initial Split Identity + Index (No Divider) */}
       <aside className="w-full lg:w-[44%] lg:min-h-screen flex flex-col justify-between px-7 py-9 md:px-12 md:py-11 shrink-0">
         <div className="h-2" />
 
-        {/* Middle: Intro Left + Project List Right */}
+        {/* Middle: Bio Left + Project List Right */}
         <div className="my-12 lg:my-0 grid grid-cols-1 sm:grid-cols-12 gap-10 sm:gap-12 items-start">
           <div className="sm:col-span-7 space-y-2">
             <h1 className="text-[18px] font-medium tracking-tight text-[#1C1917]">
               jyothsna
             </h1>
-            <p className="text-[13px] text-[#78716C] font-sans">
+            <p className="text-[13px] font-sans text-[#78716C]">
               product designer
             </p>
             <p className="pt-1 text-[15px] leading-[1.65] text-[#44403C]">
               designing and building Human-AI interaction systems and
               interactive software.
+            </p>
+            <p className="pt-1 text-[12.5px] font-sans text-[#78716C]">
+              open to full-time roles & contract
             </p>
           </div>
 
@@ -161,13 +164,13 @@ export function SplitIndexView() {
         </footer>
       </aside>
 
-      {/* RIGHT PANE: Two Projects in View + Clean Cover Placeholders */}
+      {/* RIGHT PANE: Two Project Covers Stacked Vertically */}
       <section
         aria-live="polite"
-        className="flex-1 min-h-[60vh] lg:min-h-screen flex flex-col justify-center px-6 py-10 md:px-14"
+        className="flex-1 min-h-[65vh] lg:min-h-screen flex flex-col justify-center px-6 py-10 md:px-14"
       >
         {openedProject ? (
-          <div className="w-full max-w-[680px] mx-auto border border-[#44403C]/15 bg-[#FAF9F6] p-7 md:p-9 space-y-5 font-sans">
+          <div className="w-full max-w-[600px] mx-auto border border-[#44403C]/15 bg-[#FAF9F6] p-7 md:p-9 space-y-5 font-sans">
             <div className="flex items-center justify-between text-[12.5px] text-[#78716C]">
               <span className="font-serif italic text-[14px]">
                 {openedProject.title}
@@ -190,7 +193,6 @@ export function SplitIndexView() {
               </p>
             </div>
 
-            {/* Clean untouched cover placeholder */}
             <div className="w-full aspect-[16/10] border border-[#44403C]/15 bg-[#F2F0EC]" />
 
             <p className="text-[13px] leading-relaxed text-[#78716C]">
@@ -198,8 +200,8 @@ export function SplitIndexView() {
             </p>
           </div>
         ) : (
-          <div className="w-full max-w-[780px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 items-start">
-            {visiblePair.map((project, idx) => (
+          <div className="w-full max-w-[540px] mx-auto flex flex-col space-y-8">
+            {verticalPair.map((project, idx) => (
               <article
                 key={project.id}
                 onClick={() => {
@@ -213,7 +215,7 @@ export function SplitIndexView() {
                 {/* Clean untouched cover placeholder */}
                 <div className="w-full aspect-[16/10] border border-[#44403C]/15 bg-[#F2F0EC] transition-colors duration-200 group-hover:border-[#44403C]/35" />
 
-                <div className="mt-3.5 space-y-1 font-sans">
+                <div className="mt-3 space-y-0.5 font-sans">
                   <h2 className="font-serif text-[15.5px] font-medium text-[#1C1917]">
                     {project.title}
                   </h2>
